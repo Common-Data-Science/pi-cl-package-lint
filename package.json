@@ -1,0 +1,31 @@
+{
+  "name": "@ajrossini/pi-cl-package-lint",
+  "version": "0.1.0",
+  "description": "Portability/style lint gate for Common Lisp source in pi: blocks edits violating multi-implementation rules and registers a cl_lint_package tool.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "common-lisp",
+    "lisp",
+    "lint",
+    "extension"
+  ],
+  "license": "MIT",
+  "author": "AJ Rossini <blindglobe@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blindglobe/pi-cl-package-lint.git"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/cl-package-lint/index.ts"
+    ]
+  }
+}
