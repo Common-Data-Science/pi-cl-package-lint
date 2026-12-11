@@ -69,9 +69,12 @@ pi-cl-package-lint/
         └── linter.ts     # reader-aware scanner, rules, formatters
 ```
 
-Companion package: [pi-cl-parens](../pi-cl-parens) for reader-aware
-paren-balance checking. The two are complementary: cl-parens catches
-structural damage, cl-package-lint catches portability regressions.
+Companion packages: [pi-cl-parens](../pi-cl-parens) (paren balance),
+[pi-cl-reload](../pi-cl-reload) (one-shot compile check),
+[pi-cl-repl](../pi-cl-repl) (persistent session),
+[pi-cl-test-matrix](../pi-cl-test-matrix) (multi-implementation tests).
+The two gates are complementary: cl-parens catches structural damage,
+cl-package-lint catches portability regressions.
 
 ## License
 
