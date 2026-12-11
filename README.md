@@ -69,10 +69,10 @@ pi-cl-package-lint/
         └── linter.ts     # reader-aware scanner, rules, formatters
 ```
 
-Companion packages: [pi-cl-parens](../pi-cl-parens) (paren balance),
-[pi-cl-reload](../pi-cl-reload) (one-shot compile check),
-[pi-cl-repl](../pi-cl-repl) (persistent session),
-[pi-cl-test-matrix](../pi-cl-test-matrix) (multi-implementation tests).
+Companion packages: [pi-cl-parens](https://github.com/blindglobe/pi-cl-parens) (paren balance),
+[pi-cl-reload](https://github.com/blindglobe/pi-cl-reload) (one-shot compile check),
+[pi-cl-repl](https://github.com/blindglobe/pi-cl-repl) (persistent session),
+[pi-cl-test-matrix](https://github.com/blindglobe/pi-cl-test-matrix) (multi-implementation tests).
 The two gates are complementary: cl-parens catches structural damage,
 cl-package-lint catches portability regressions.
 
