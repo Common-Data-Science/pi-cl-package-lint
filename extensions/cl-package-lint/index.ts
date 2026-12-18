@@ -4,8 +4,10 @@
  * Intercepts write/edit tool calls targeting *.lisp files and BLOCKS the
  * call when the resulting source violates any of the project's
  * multi-implementation portability rules (see linter.ts): loop/while,
- * defstruct slot options, make-instance keyword initargs, charp-style
- * predicates, and t/nil bound as ordinary variables. The scanner is
+ * defstruct slot options, defclass slot options beyond the verified
+ * set (:reader/:accessor/:initarg), charp-style predicates, and t/nil
+ * bound as ordinary variables. `make-instance` with keyword initargs is
+ * fine (verified on SBCL/ECL/CCL/ABCL) and is NOT blocked. The scanner is
  * reader-aware: strings, ; comments, #| nesting block comments, and
  * #\character literals are skipped, so commented-out or string-embedded
  * violations are never reported.
@@ -142,10 +144,11 @@ export default function (pi: ExtensionAPI) {
 		description:
 			"Lint a Common Lisp file or directory tree for multi-implementation " +
 			"portability violations: loop/while, defstruct slot options, " +
-			"make-instance keyword initargs, charp-style predicates, and t/nil " +
-			"bound as ordinary variables. Reader-aware: strings, comments, and " +
-			"character literals are skipped. Returns findings, or that the " +
-			"source is clean.",
+			"defclass slot options beyond :reader/:accessor/:initarg, " +
+			"charp-style predicates, and t/nil bound as ordinary variables. " +
+			"make-instance with keyword initargs is fine and is not flagged. " +
+			"Reader-aware: strings, comments, and character literals are " +
+			"skipped. Returns findings, or that the source is clean.",
 		promptSnippet: "Lint .lisp files for portability violations",
 		promptGuidelines: [
 			"Use cl_lint_package on a directory before committing CL changes, or after external edits to .lisp files.",

@@ -13,8 +13,11 @@
  *   - defstruct-options  — `defstruct` slot options (:accessor, :type,
  *                          :initform, :readers, ...) (plain structs plus
  *                          hand-written accessors instead)
- *   - make-instance-initargs — keyword initargs to `make-instance`
- *                          (build with a no-arg constructor + setf instead)
+ *   - defclass-options   — `defclass` slot options other than the verified
+ *                          set `:reader`/`:accessor`/`:initarg` (the set the
+ *                          multi-implementation spike confirmed on SBCL/ECL/
+ *                          CCL/ABCL); `make-instance` with keyword initargs is
+ *                          fine and is NOT flagged
  *   - bind-constant      — `t` or `nil` bound as an ordinary variable in a
  *                          lambda list or a let/flet/labels binding
  *
@@ -243,6 +246,10 @@ function walk(node: Node, fn: (n: Node) => void): void {
 /** Implementation predicates to reject (build them from `typep` instead). */
 const BAD_PREDICATES = new Set(["charp", "single-float-p"]);
 
+/** `defclass` slot options verified on SBCL/ECL/CCL/ABCL (the Epic F spike).
+ *  Other slot options are not verified and are rejected. */
+const ALLOWED_DEFCLASS_SLOT_OPTIONS = new Set([":reader", ":accessor", ":initarg"]);
+
 /** `t` / `nil` may not be bound as ordinary variables. */
 function isConstantName(name: string): boolean {
 	return name === "t" || name === "nil";
@@ -328,16 +335,48 @@ function checkLetBindings(
 	}
 }
 
-/** Check a form for keyword elements (defstruct slot options, initargs). */
-function checkKeywordChildren(
+/**
+ * Check the slot specs of a defstruct/defclass form. The slot specs are the
+ * list child whose children are all lists (e.g.
+ * ((name :accessor col-name :initarg :name) ...)). Each slot spec is
+ * (slot-name &rest (option value)...): the first child is the slot name,
+ * then keyword options each followed by a value. Only keywords that are
+ * actual slot options (i.e. the first element of each option/value pair)
+ * are checked — the value of an option (e.g. the initarg name :name) is
+ * never mistaken for an option.
+ *
+ * ALLOWED is the set of slot options verified on the target implementations;
+ * anything else is reported.
+ */
+function checkSlotSpecs(
 	form: Node,
 	findings: LintFinding[],
 	rule: string,
 	message: string,
+	allowed: Set<string>,
 ): void {
 	for (const c of form.children ?? []) {
-		if (c.children === null && c.text.startsWith(":")) {
-			findings.push({ line: c.line, rule, message, snippet: render(form) });
+		if (c.children === null) continue;
+		if (c.children.length === 0) continue;
+		const hasSlotSpecs = c.children.every((sc) => sc.children !== null);
+		if (!hasSlotSpecs) continue;
+		for (const slotSpec of c.children) {
+			const kids = slotSpec.children ?? [];
+			for (let j = 1; j < kids.length; j++) {
+				const opt = kids[j];
+				if (opt.children !== null || !opt.text.startsWith(":")) continue;
+				if (!allowed.has(opt.text)) {
+					findings.push({
+						line: opt.line,
+						rule,
+						message: message + ` ${opt.text})`,
+						snippet: render(slotSpec),
+					});
+				}
+				// Skip the option's value so a keyword value (e.g. an initarg
+				// name) is never mistaken for an option.
+				j++;
+			}
 		}
 	}
 }
@@ -398,25 +437,28 @@ export function lintSource(src: string): LintFinding[] {
 				});
 				break;
 			case "defstruct":
-				checkKeywordChildren(
+				checkSlotSpecs(
 					node,
 					findings,
 					"defstruct-options",
-					"`defstruct` slot options (:accessor, :type, :initform, ...) are " +
-						"not accepted everywhere — use a plain defstruct plus " +
-						"hand-written accessors with slot-value",
+					"`defstruct` slot options are not accepted everywhere — use a plain defstruct plus hand-written accessors with slot-value (option",
+					new Set<string>(),
 				);
 				break;
-			case "make-instance":
-				checkKeywordChildren(
+			case "defclass":
+				// The slot specs are the list child whose children are all
+				// lists (e.g. ((name :accessor col-name :initarg :name) ...)).
+				// Class-level keywords (:documentation, :metaclass, ...) are
+				// not slot options and are not checked here.
+				checkSlotSpecs(
 					node,
 					findings,
-					"make-instance-initargs",
-					"keyword initargs to `make-instance` are rejected on some " +
-						"implementations — build with a no-arg constructor plus " +
-						"`setf` on `slot-value`",
+					"defclass-options",
+					"`defclass` slot option is not verified on every implementation — use `:reader`/`:accessor`/`:initarg` (the verified set) or keep the slot plain (option",
+					ALLOWED_DEFCLASS_SLOT_OPTIONS,
 				);
 				break;
+
 			default:
 				if (DEFUN_HEADS.has(head)) {
 					const lambdaList = firstList(node);

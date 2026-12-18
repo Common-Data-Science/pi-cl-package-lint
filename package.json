@@ -1,6 +1,6 @@
 {
   "name": "@ajrossini/pi-cl-package-lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Portability/style lint gate for Common Lisp source in pi: blocks edits violating multi-implementation rules and registers a cl_lint_package tool.",
   "keywords": [
     "pi-package",

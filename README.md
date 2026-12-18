@@ -26,8 +26,13 @@ commented-out or string-embedded violations are never reported.
 | `no-while` | `while` | `do` or a loop-free form |
 | `no-charp` | `charp`, `single-float-p` and similar implementation predicates (also via `#'`) | build predicates from `typep` |
 | `defstruct-options` | `defstruct` slot options (`:accessor`, `:type`, `:initform`, …) | plain `defstruct` + hand-written accessors with `slot-value` |
-| `make-instance-initargs` | keyword initargs to `make-instance` | no-arg constructor + `setf` on `slot-value` |
+| `defclass-options` | `defclass` slot options other than `:reader`, `:accessor`, `:initarg` (the set verified on SBCL/ECL/CCL/ABCL) | the verified slot options, or a plain slot |
 | `bind-constant` | `t` or `nil` bound as an ordinary variable (lambda lists, `let`/`let*`/`flet`/`labels`) | another name (`result`, `flag`, `target`, …) |
+
+**Not flagged (verified on SBCL/ECL/CCL/ABCL):** `defclass` with
+`:reader`/`:accessor`/`:initarg` slot options, and `make-instance` with
+keyword initargs. These are the pattern the multi-implementation spike
+confirmed — do not "fix" them into no-arg constructors.
 
 These are the constraints a codebase must satisfy to build across
 implementations (SBCL, ECL, CCL, …). They are derived from the
